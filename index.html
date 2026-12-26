@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Massa &amp; Brasa | Padaria Artesanal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="favicon.svg">
+  <style>
+    :root {
+      --primario: #8B4513;
+      --primario-claro: #D2691E;
+      --fundo: #FBF5EC;
+      --texto: #3E2723;
+      --destaque: #A0522D;
+    }
+
+    * { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--fundo);
+      color: var(--texto);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .logo-text {
+      font-family: 'Playfair Display', serif;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s ease-out;
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes vapor {
+      0% { transform: translateY(0) scale(1); opacity: 0.6; }
+      100% { transform: translateY(-40px) scale(1.5); opacity: 0; }
+    }
+
+    .vapor {
+      position: absolute;
+      background: rgba(255,255,255,0.5);
+      border-radius: 50%;
+      animation: vapor 2s ease-out infinite;
+    }
+
+    @keyframes flutuar {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    .flutuar { animation: flutuar 4s ease-in-out infinite; }
+
+    .btn-padaria {
+      background: linear-gradient(135deg, var(--primario), var(--primario-claro));
+      color: white;
+      padding: 12px 32px;
+      border-radius: 50px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(139, 69, 19, 0.3);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-padaria:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(139, 69, 19, 0.4);
+      filter: brightness(1.1);
+    }
+
+    .card-produto {
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .card-produto:hover {
+      transform: translateY(-10px) rotateX(5deg);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+
+    nav.scrolled {
+      background: rgba(251, 245, 236, 0.95) !important;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: var(--fundo);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.8s ease;
+    }
+
+    .hidden-loader {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Animação de inicialização */
+    .loader-pao-grande {
+      width: 120px;
+      height: 120px;
+      background: #D2691E;
+      border-radius: 50% 50% 40% 40%;
+      position: relative;
+      margin-bottom: 24px;
+      filter: drop-shadow(0 8px 20px rgba(139, 69, 19, 0.3));
+      animation: respiracaoPao 2.5s ease-in-out infinite;
+    }
+
+    .loader-pao-grande::after {
+      content: "";
+      position: absolute;
+      top: 15%;
+      left: 20%;
+      right: 20%;
+      height: 20%;
+      background: rgba(255,255,255,0.25);
+      border-radius: 50%;
+    }
+
+    .loader-linha {
+      width: 60px;
+      height: 4px;
+      background: #D2691E;
+      border-radius: 2px;
+      margin: 0 auto 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .loader-linha::before {
+      content: "";
+      position: absolute;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, #8B4513, transparent);
+      animation: carregando 2s ease-in-out infinite;
+    }
+
+    .loader-texto {
+      font-family: 'Playfair Display', serif;
+      color: var(--primario);
+      font-weight: 700;
+      font-size: 1.5rem;
+      letter-spacing: 3px;
+      margin-bottom: 4px;
+    }
+
+    .loader-subtexto {
+      font-family: 'Inter', sans-serif;
+      color: #6B4226;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    @keyframes respiracaoPao {
+      0%, 100% { transform: scale(1) rotate(-1deg); }
+      50% { transform: scale(1.06) rotate(1deg); }
+    }
+
+    @keyframes carregando {
+      0% { left: -100%; }
+      100% { left: 300%; }
+    }
+
+    .vapor-loader {
+      position: absolute;
+      background: rgba(255,255,255,0.5);
+      border-radius: 50%;
+      animation: vapor 2s ease-out infinite;
+      bottom: 40%;
+    }
+
+    .texto-gradiente {
+      background: linear-gradient(135deg, var(--primario), #A0522D);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #canvas-3d {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hero-content { position: relative; z-index: 10; }
+
+    .svg-pao { width: 48px; height: 48px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
+    .svg-croissant { width: 48px; height: 48px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
+    .svg-bolo { width: 48px; height: 48px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
+    .svg-queijo { width: 48px; height: 48px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
+    .svg-brioche { width: 48px; height: 48px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
+    .svg-cookie { width: 48px; height: 48px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
+  </style>
+</head>
+<body>
+
+  <!-- Loader -->
+  <div id="loader">
+    <div class="loader-pao-grande"></div>
+    <div class="loader-linha"></div>
+    <div class="loader-texto">Aquecendo o forno</div>
+    <div class="loader-subtexto">Massa &amp; Brasa</div>
+  </div>
+
+  <!-- Cena 3D (Three.js) -->
+  <canvas id="canvas-3d" class="fixed inset-0 z-0 pointer-events-none"></canvas>
+
+  <!-- Navbar -->
+  <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 bg-white/80 border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="scrollToTop()">
+        <svg class="w-8 h-8" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="paoGradNav" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#D2691E;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#8B4513;stop-opacity:1" />
+            </linearGradient>
+          </defs>
+          <path d="M20 62 Q20 32 50 32 Q80 32 80 62 Q80 92 50 92 Q20 92 20 62 Z" fill="url(#paoGradNav)"/>
+          <path d="M32 66 Q50 56 68 66" fill="none" stroke="#5D2E0C" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <span class="logo-text text-xl font-bold text-brown-800 tracking-tight">Massa &amp; Brasa</span>
+      </div>
+      <div class="hidden md:flex gap-8 items-center">
+        <a href="#inicio" class="nav-link text-brown-700 hover:text-brown-600 font-medium transition">Início</a>
+        <a href="#produtos" class="nav-link text-brown-700 hover:text-brown-600 font-medium transition">Produtos</a>
+        <a href="#especiais" class="nav-link text-brown-700 hover:text-brown-600 font-medium transition">Especiais</a>
+        <a href="#sobre" class="nav-link text-brown-700 hover:text-brown-600 font-medium transition">Sobre</a>
+        <a href="#contato" class="nav-link text-brown-700 hover:text-brown-600 font-medium transition">Contato</a>
+      </div>
+      <button class="btn-padaria hidden md:block text-sm">Fazer Pedido</button>
+      <button class="md:hidden text-brown-700">Menu</button>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section id="inicio" class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+      <div class="absolute top-1/4 left-10 w-64 h-64 bg-orange-200 rounded-full mix-blend-overlay filter blur-[100px] opacity-50 flutuar"></div>
+      <div class="absolute bottom-1/4 right-10 w-80 h-80 bg-yellow-200 rounded-full mix-blend-overlay filter blur-[100px] opacity-50 flutuar" style="animation-delay: 2s;"></div>
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-6 text-center hero-content">
+      <div class="reveal inline-block px-4 py-1.5 bg-brown-100 text-brown-700 rounded-full text-sm font-semibold uppercase tracking-widest mb-6">
+        Pão assado na hora
+      </div>
+      <h1 class="reveal text-5xl md:text-7xl font-bold text-brown-900 mb-6 leading-tight">
+        O verdadeiro sabor do<br><span class="texto-gradiente">pão artesanal</span>
+      </h1>
+      <p class="reveal text-lg md:text-xl text-brown-600 mb-10 max-w-2xl mx-auto font-light">
+        Feito com farinha selecionada, fermentação natural e muito carinho. Venha sentir o cheiro de pão quente que só a Massa &amp; Brasa tem.
+      </p>
+      <div class="reveal flex flex-col sm:flex-row gap-4 justify-center">
+        <button class="btn-padaria px-8 py-4 text-lg shadow-lg">Ver Cardápio</button>
+        <button class="border-2 border-brown-200 bg-white px-8 py-4 text-lg text-brown-700 font-medium rounded-full hover:bg-brown-50 transition">Ligar para a loja</button>
+      </div>
+
+      <!-- SVG Pão customizado -->
+      <div class="reveal mt-16 relative w-full max-w-md mx-auto flutuar">
+        <svg class="svg-pao mx-auto" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="paoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#D2691E;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#8B4513;stop-opacity:1" />
+            </linearGradient>
+            <filter id="sombra" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.3"/>
+            </filter>
+          </defs>
+          <path d="M20 60 Q20 30 50 30 Q80 30 80 60 Q80 90 50 90 Q20 90 20 60 Z" fill="url(#paoGrad)" filter="url(#sombra)"/>
+          <ellipse cx="50" cy="45" rx="20" ry="12" fill="#FFFFFF" opacity="0.2"/>
+          <path d="M30 65 Q50 55 70 65" fill="none" stroke="#5D2E0C" stroke-width="3" stroke-linecap="round"/>
+          <!-- Vapor SVG -->
+          <path d="M45 25 Q45 10 55 10 Q55 5 45 5 Z" fill="#FFFFFF" opacity="0.6">
+            <animate attributeName="y" values="25;5;25" dur="2s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.6;0;0.6" dur="2s" repeatCount="indefinite"/>
+          </path>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Produtos -->
+  <section id="produtos" class="py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-16">
+        <h2 class="reveal text-4xl md:text-5xl font-bold text-brown-900 mb-4">Nossos Produtos</h2>
+        <p class="reveal text-brown-600 max-w-xl mx-auto">Feitos com ingredientes selecionados e assados diariamente.</p>
+      </div>
+
+      <div class="reveal grid md:grid-cols-3 gap-8" id="grid-produtos"></div>
+    </div>
+  </section>
+
+  <!-- Especial 3D -->
+  <section id="especiais" class="py-24 bg-brown-50 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle, #D2691E 0%, transparent 70%);"></div>
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+      <div class="grid md:grid-cols-2 gap-16 items-center">
+        <div class="reveal">
+          <h2 class="text-4xl md:text-5xl font-bold text-brown-900 mb-6">Pão de Queijo Mineiro</h2>
+          <p class="text-brown-600 text-lg mb-8 leading-relaxed">
+            Queijo minas curado, polvilho azedo e um toque de amor. O tradicional pão de queijo que derrete na boca, assado na hora para você.
+          </p>
+          <div class="flex gap-4 mb-6">
+            <span class="inline-block bg-brown-100 text-brown-700 px-4 py-2 rounded-full text-sm font-semibold">Sem conservantes</span>
+            <span class="inline-block bg-brown-100 text-brown-700 px-4 py-2 rounded-full text-sm font-semibold">Assado na hora</span>
+            <span class="inline-block bg-brown-100 text-brown-700 px-4 py-2 rounded-full text-sm font-semibold">Receita de família</span>
+          </div>
+          <button class="btn-padaria px-8 py-3">Experimente agora</button>
+        </div>
+        <div class="reveal relative">
+          <div class="w-full h-80 bg-white rounded-3xl shadow-2xl relative overflow-hidden border-4 border-brown-200 rotate-[-2deg] hover:rotate-0 transition-transform duration-500 flex items-center justify-center">
+            <div class="absolute inset-0 bg-gradient-to-b from-orange-100 to-brown-100"></div>
+            <svg class="w-32 h-32 text-brown-600" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="50" cy="50" r="40" fill="#FFF3E0" stroke="#D2691E" stroke-width="4"/>
+              <path d="M30 50 Q50 30 70 50 Q50 70 30 50 Z" fill="#FFE0B2" opacity="0.8"/>
+              <circle cx="35" cy="35" r="3" fill="#FFFFFF" opacity="0.6"/>
+              <circle cx="65" cy="65" r="3" fill="#FFFFFF" opacity="0.6"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sobre -->
+  <section id="sobre" class="py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid lg:grid-cols-2 gap-16 items-center">
+        <div class="reveal relative">
+          <div class="w-full h-96 bg-brown-100 rounded-3xl overflow-hidden shadow-xl border-8 border-brown-200 relative">
+            <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80" alt="Padaria" class="w-full h-full object-cover opacity-90">
+            <div class="absolute bottom-6 left-6 bg-white/90 backdrop-blur px-4 py-2 rounded-lg text-brown-800 font-semibold shadow-md">
+              Nossa cozinha artesanal
+            </div>
+          </div>
+        </div>
+        <div class="reveal">
+          <h2 class="text-4xl font-bold text-brown-900 mb-6">Nossa História</h2>
+          <p class="text-brown-600 text-lg mb-6 leading-relaxed">
+            Tudo começou em 2010, em um forno de tijolo no quintal de casa. Desde então, levamos o sabor do pão caseiro para milhares de famílias.
+          </p>
+          <p class="text-brown-600 text-lg mb-8 leading-relaxed">
+            Hoje, nossa padaria une tradição e técnica moderna: fermentação longa, farinhas orgânicas e atendimento com sorriso no rosto.
+          </p>
+          <button class="btn-padaria px-8 py-3">Conheça nossa loja</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contato -->
+  <section id="contato" class="py-24 bg-brown-900">
+    <div class="max-w-4xl mx-auto px-6 text-center">
+      <h2 class="text-4xl font-bold mb-6 text-brown-200">Venha nos visitar</h2>
+      <p class="text-brown-200 text-lg mb-12">Rua das Flores, 123 &bull; Centro &bull; Telefone: (11) 99999-9999</p>
+
+      <div class="flex flex-col sm:flex-row gap-6 justify-center items-center">
+        <div class="bg-white/10 backdrop-blur p-8 rounded-2xl border border-white/10">
+          <svg class="w-10 h-10 mx-auto mb-4 text-brown-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          <div class="font-semibold text-brown-100">Endereço</div>
+          <div class="text-brown-300 mt-2">Rua das Flores, 123<br>Centro - São Paulo/SP</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur p-8 rounded-2xl border border-white/10">
+          <svg class="w-10 h-10 mx-auto mb-4 text-brown-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <div class="font-semibold text-brown-100">Horário</div>
+          <div class="text-brown-300 mt-2">Seg - Sex: 6h às 19h<br>Sáb: 6h às 16h</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur p-8 rounded-2xl border border-white/10">
+          <svg class="w-10 h-10 mx-auto mb-4 text-brown-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 011.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/>
+          </svg>
+          <div class="font-semibold text-brown-100">Contato</div>
+          <div class="text-brown-300 mt-2">(11) 99999-9999<br>contato@massaebrasa.com.br</div>
+        </div>
+      </div>
+
+      <div class="mt-16">
+        <p class="text-brown-400 text-sm uppercase tracking-widest mb-4">Siga-nos</p>
+        <div class="flex justify-center gap-6">
+          <a href="#" class="text-brown-300 hover:text-brown-200 transition text-2xl">@</a>
+          <a href="#" class="text-brown-300 hover:text-brown-200 transition text-2xl">f</a>
+          <a href="#" class="text-brown-300 hover:text-brown-200 transition text-2xl">camera</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-brown-800 text-brown-300 py-10 text-center">
+    <div class="max-w-7xl mx-auto px-6">
+      <p class="text-sm">&copy; 2026 Massa &amp; Brasa Padaria Artesanal. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script>
+    // ---------- THREE.JS 3D ----------
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('canvas-3d'), alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+
+    const luzAmbiente = new THREE.AmbientLight(0xffffff, 0.6);
+    scene.add(luzAmbiente);
+
+    const luzPonto = new THREE.PointLight(0xffaa00, 1);
+    luzPonto.position.set(5, 5, 5);
+    scene.add(luzPonto);
+
+    // Geometria do pão (torus knot simplificado para parecer pão)
+    const geometria = new THREE.TorusKnotGeometry(1, 0.3, 100, 16);
+    const material = new THREE.MeshStandardMaterial({
+      color: 0xD2691E,
+      roughness: 0.7,
+      metalness: 0.1,
+      flatShading: true
+    });
+    const pao3d = new THREE.Mesh(geometria, material);
+    pao3d.position.set(0, 0, 0);
+    scene.add(pao3d);
+
+    // Partículas ao redor (farinha)
+    const particulasGeo = new THREE.BufferGeometry();
+    const particulasPos = [];
+    for (let i = 0; i < 150; i++) {
+      particulasPos.push((Math.random() - 0.5) * 10);
+      particulasPos.push((Math.random() - 0.5) * 10);
+      particulasPos.push((Math.random() - 0.5) * 10);
+    }
+    particulasGeo.setAttribute('position', new THREE.Float32BufferAttribute(particulasPos, 3));
+    const particulasMat = new THREE.PointsMaterial({ color: 0xFFFFFF, size: 0.05, transparent: true, opacity: 0.6 });
+    const particulas = new THREE.Points(particulasGeo, particulasMat);
+    scene.add(particulas);
+
+    camera.position.z = 5;
+
+    function animar3d() {
+      requestAnimationFrame(animar3d);
+      pao3d.rotation.x += 0.01;
+      pao3d.rotation.y += 0.01;
+      particulas.rotation.y += 0.002;
+      renderer.render(scene, camera);
+    }
+    animar3d();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // ---------- LOADER ----------
+    window.addEventListener('load', () => {
+      const loader = document.getElementById('loader');
+      setTimeout(() => {
+        loader.classList.add('hidden-loader');
+      }, 1200);
+    });
+
+    // ---------- NAVBAR SCROLL ----------
+    window.addEventListener('scroll', () => {
+      const nav = document.getElementById('navbar');
+      if (window.scrollY > 50) nav.classList.add('scrolled');
+      else nav.classList.remove('scrolled');
+    });
+
+    // ---------- SCROLL REVEAL ----------
+    function reveal() {
+      const reveals = document.querySelectorAll('.reveal');
+      const windowHeight = window.innerHeight;
+      reveals.forEach(el => {
+        const elementTop = el.getBoundingClientRect().top;
+        if (elementTop < windowHeight - 100) el.classList.add('active');
+      });
+    }
+    window.addEventListener('scroll', reveal);
+    setTimeout(reveal, 100);
+
+    // ---------- SCROLL TO TOP ----------
+    function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+    // ---------- PRODUTOS COM SVG PRÓPRIOS ----------
+    const produtos = [
+      {
+        nome: 'Pão Francês',
+        preco: 'R$ 0,80',
+        descricao: 'Crocante por fora, macio por dentro. O clássico da mesa brasileira.',
+        categoria: 'Diário',
+        svg: `
+          <svg class="svg-pao" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 60 Q20 30 50 30 Q80 30 80 60 Q80 90 50 90 Q20 90 20 60 Z" fill="#D2691E"/>
+            <ellipse cx="50" cy="45" rx="20" ry="12" fill="#FFFFFF" opacity="0.2"/>
+          </svg>
+        `
+      },
+      {
+        nome: 'Croissant',
+        preco: 'R$ 8,50',
+        descricao: 'Folhado, amanteigado e assado na hora pela manhã.',
+        categoria: 'Viennoiserie',
+        svg: `
+          <svg class="svg-croissant" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 50 Q40 20 80 50 Q60 70 40 55 Q20 70 20 50 Z" fill="#D2691E" stroke="#8B4513" stroke-width="2"/>
+            <path d="M30 45 Q50 35 70 45" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.4"/>
+          </svg>
+        `
+      },
+      {
+        nome: 'Bolo de Cenoura',
+        preco: 'R$ 12,00 (fatia)',
+        descricao: 'Muito úmido, com cobertura de chocolate meio amargo.',
+        categoria: 'Doces',
+        svg: `
+          <svg class="svg-bolo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect x="25" y="40" width="50" height="40" rx="10" fill="#D2691E"/>
+            <rect x="25" y="30" width="50" height="12" rx="6" fill="#5D2E0C"/>
+            <circle cx="35" cy="38" r="3" fill="#FFFFFF"/>
+            <circle cx="50" cy="38" r="3" fill="#FFFFFF"/>
+            <circle cx="65" cy="38" r="3" fill="#FFFFFF"/>
+          </svg>
+        `
+      },
+      {
+        nome: 'Pão de Queijo',
+        preco: 'R$ 6,50 (unidade)',
+        descricao: 'Receita mineira com queijo cura e polvilho selecionado.',
+        categoria: 'Especiais',
+        svg: `
+          <svg class="svg-queijo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="25" fill="#FFF3E0" stroke="#D2691E" stroke-width="3"/>
+            <circle cx="38" cy="40" r="4" fill="#FFFFFF" opacity="0.7"/>
+            <circle cx="62" cy="60" r="4" fill="#FFFFFF" opacity="0.7"/>
+            <circle cx="55" cy="42" r="3" fill="#FFFFFF" opacity="0.5"/>
+          </svg>
+        `
+      },
+      {
+        nome: 'Brioche',
+        preco: 'R$ 15,00',
+        descricao: 'Pão leve e levemente adocicado, perfeito para sanduíches.',
+        categoria: 'Especiais',
+        svg: `
+          <svg class="svg-brioche" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 55 Q20 35 50 35 Q80 35 80 55 Q80 75 50 75 Q20 75 20 55 Z" fill="#D2691E"/>
+            <ellipse cx="50" cy="45" rx="25" ry="8" fill="#FFFFFF" opacity="0.15"/>
+          </svg>
+        `
+      },
+      {
+        nome: 'Cookie de Chocolate',
+        preco: 'R$ 5,00',
+        descricao: 'Gotadas generosas de chocolate, crocante nas bordas.',
+        categoria: 'Doces',
+        svg: `
+          <svg class="svg-cookie" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="30" fill="#D2691E"/>
+            <circle cx="40" cy="40" r="4" fill="#5D2E0C"/>
+            <circle cx="60" cy="55" r="5" fill="#5D2E0C"/>
+            <circle cx="45" cy="65" r="3" fill="#5D2E0C"/>
+            <circle cx="65" cy="45" r="3" fill="#5D2E0C"/>
+          </svg>
+        `
+      }
+    ];
+
+    const grid = document.getElementById('grid-produtos');
+    produtos.forEach((p, i) => {
+      const card = document.createElement('div');
+      card.className = 'card-produto bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm p-6 reveal group';
+      card.style.transitionDelay = (i * 0.1) + 's';
+      card.innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold text-brown-500 uppercase tracking-wider">${p.categoria}</span>
+          <div class="w-12 h-12 bg-brown-50 rounded-full flex items-center justify-center">${p.svg}</div>
+        </div>
+        <h3 class="text-xl font-bold text-brown-900 mb-2">${p.nome}</h3>
+        <p class="text-brown-600 text-sm mb-6 line-clamp-3">${p.descricao}</p>
+        <div class="flex justify-between items-center pt-4 border-t border-gray-100">
+          <span class="text-lg font-bold text-brown-800">${p.preco}</span>
+          <button class="text-brown-500 hover:text-brown-700 font-medium text-sm transition">Adicionar &rarr;</button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    // ---------- ANIMAÇÃO DE VAPOR SVG ----------
+    function criarVapor() {
+      const vapor = document.createElement('div');
+      vapor.className = 'vapor';
+      const tam = Math.random() * 20 + 10;
+      vapor.style.width = tam + 'px';
+      vapor.style.height = tam + 'px';
+      vapor.style.top = '70%';
+      vapor.style.left = Math.random() * 80 + 10 + 'px';
+      vapor.style.animationDelay = Math.random() * 2 + 's';
+      const hero = document.querySelector('#inicio .relative.w-full');
+      if (hero) hero.appendChild(vapor);
+      setTimeout(() => vapor.remove(), 4000);
+    }
+    setInterval(criarVapor, 800);
+
+    // ---------- LINKS SUAVES ----------
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  </script>
+</body>
+</html>
